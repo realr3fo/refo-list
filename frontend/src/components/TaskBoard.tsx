@@ -16,6 +16,14 @@ import { taskApi } from '../api/taskApi';
 import TaskCard from './TaskCard';
 import CreateTaskForm from './CreateTaskForm';
 import TaskDetailModal from './TaskDetailModal';
+import UndoToast from './UndoToast';
+
+// ...existing code...
+
+interface PendingDelete {
+  task: Task;
+  column: ColumnId;
+}
 
 const COLUMNS = ['TODO', 'IN_PROGRESS', 'DONE'] as const;
 type ColumnId = (typeof COLUMNS)[number];
@@ -32,9 +40,10 @@ interface DroppableColumnProps {
   id: ColumnId;
   tasks: Task[];
   onOpen: (task: Task) => void;
+  onDelete: (task: Task) => void;
 }
 
-function DroppableColumn({ id, tasks, onOpen }: DroppableColumnProps) {
+function DroppableColumn({ id, tasks, onOpen, onDelete }: DroppableColumnProps) {
   const { setNodeRef } = useDroppable({ id });
   return (
     <div ref={setNodeRef} className="column">
@@ -43,7 +52,7 @@ function DroppableColumn({ id, tasks, onOpen }: DroppableColumnProps) {
       </h3>
       <SortableContext items={tasks.map((t) => t.id)} strategy={verticalListSortingStrategy}>
         {tasks.map((task) => (
-          <TaskCard key={task.id} task={task} onOpen={onOpen} />
+          <TaskCard key={task.id} task={task} onOpen={onOpen} onDelete={onDelete} />
         ))}
       </SortableContext>
     </div>
@@ -57,6 +66,7 @@ function TaskBoard({}: TaskBoardProps) {
   const [activeTask, setActiveTask] = useState<Task | null>(null);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState<PendingDelete | null>(null);
 
   // Single source of truth ref — always updated synchronously before setColumns
   const columnsRef = useRef<Record<ColumnId, Task[]>>(EMPTY_COLUMNS);
@@ -184,6 +194,30 @@ function TaskBoard({}: TaskBoardProps) {
     applyColumns(next);
   };
 
+  const handleDeleteRequest = (task: Task) => {
+    const column = COLUMNS.find((col) => columnsRef.current[col].some((t) => t.id === task.id));
+    if (!column) return;
+    // Optimistically remove from board
+    handleTaskDeleted(task.id);
+    if (selectedTask?.id === task.id) setSelectedTask(null);
+    setPendingDelete({ task, column });
+  };
+
+  const handleUndoDelete = () => {
+    if (!pendingDelete) return;
+    const { task, column } = pendingDelete;
+    const prev = columnsRef.current;
+    applyColumns({ ...prev, [column]: [...prev[column], task] });
+    setPendingDelete(null);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!pendingDelete) return;
+    await taskApi.delete(pendingDelete.task.id);
+    await persistOrder(columnsRef.current);
+    setPendingDelete(null);
+  };
+
   return (
     <div className="task-board">
       <div className="board-header">
@@ -209,7 +243,7 @@ function TaskBoard({}: TaskBoardProps) {
       >
         <div className="board-columns">
           {COLUMNS.map((col) => (
-            <DroppableColumn key={col} id={col} tasks={columns[col]} onOpen={setSelectedTask} />
+            <DroppableColumn key={col} id={col} tasks={columns[col]} onOpen={setSelectedTask} onDelete={handleDeleteRequest} />
           ))}
         </div>
 
@@ -233,6 +267,14 @@ function TaskBoard({}: TaskBoardProps) {
           onClose={() => setSelectedTask(null)}
           onUpdated={handleTaskUpdated}
           onDeleted={handleTaskDeleted}
+        />
+      )}
+
+      {pendingDelete && (
+        <UndoToast
+          message={`"${pendingDelete.task.title}" deleted`}
+          onUndo={handleUndoDelete}
+          onExpire={handleConfirmDelete}
         />
       )}
     </div>

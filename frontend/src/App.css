@@ -171,6 +171,28 @@ body {
 }
 .task-card-header h4 { font-size: 0.9rem; font-weight: 600; color: var(--text-primary); }
 
+.task-card-header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-shrink: 0;
+}
+
+.task-delete-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  cursor: pointer;
+  padding: 0.1rem 0.3rem;
+  border-radius: 3px;
+  line-height: 1;
+  opacity: 0;
+  transition: opacity 0.15s, color 0.15s;
+}
+.task-card:hover .task-delete-btn { opacity: 1; }
+.task-delete-btn:hover { color: var(--danger) !important; background: var(--danger-bg); }
+
 .priority-badge {
   font-size: 0.68rem;
   padding: 0.15rem 0.4rem;
@@ -395,6 +417,48 @@ body {
   cursor: pointer;
 }
 .btn-delete:hover { background: var(--danger-bg); }
+
+/* ===== Undo Toast ===== */
+.undo-toast {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--text-primary);
+  color: var(--bg-app);
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  box-shadow: var(--shadow-lg);
+  z-index: 200;
+  min-width: 280px;
+  animation: slideUp 0.2s ease;
+  overflow: hidden;
+}
+
+.undo-toast-btn {
+  background: none;
+  border: 1px solid currentColor;
+  color: var(--accent);
+  padding: 0.25rem 0.7rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.undo-toast-btn:hover { background: rgba(255,255,255,0.1); }
+
+.undo-toast-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: var(--accent);
+  transition: width 0.1s linear;
+}
 
 /* ===== Responsive ===== */
 

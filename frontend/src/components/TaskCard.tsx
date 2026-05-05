@@ -6,9 +6,10 @@ import type { Task } from '../types';
 interface TaskCardProps {
   task: Task;
   onOpen: (task: Task) => void;
+  onDelete: (task: Task) => void;
 }
 
-function TaskCard({ task, onOpen }: TaskCardProps) {
+function TaskCard({ task, onOpen, onDelete }: TaskCardProps) {
   const dragOccurred = useRef(false);
 
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -47,7 +48,16 @@ function TaskCard({ task, onOpen }: TaskCardProps) {
       <div className="task-card-content">
         <div className="task-card-header">
           <h4>{task.title}</h4>
-          <span className="priority-badge">{task.priority}</span>
+          <div className="task-card-header-right">
+            <span className="priority-badge">{task.priority}</span>
+            <button
+              className="task-delete-btn"
+              onClick={(e) => { e.stopPropagation(); onDelete(task); }}
+              title="Delete task"
+            >
+              ✕
+            </button>
+          </div>
         </div>
         {task.description && (
           <p className="task-description">{task.description}</p>
