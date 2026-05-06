@@ -21,7 +21,7 @@ function TaskDetailModal({ task, onClose, onUpdated, onDeleted }: TaskDetailModa
     setDescription(task.description ?? '');
     setStatus(task.status);
     setPriority(task.priority);
-  }, [task]);
+  }, [task.id]); // Only reset form when a DIFFERENT task is opened, not on every save
 
   const handleSave = async () => {
     setSaving(true);

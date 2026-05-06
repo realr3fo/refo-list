@@ -39,6 +39,9 @@ public class TaskUseCaseImpl implements TaskUseCase {
 
         Task task = new Task(UUID.randomUUID().toString(), request.title(), request.description(), priority, position);
 
+        Optional.ofNullable(request.status())
+                .map(s -> TaskStatus.of(TaskStatus.Status.valueOf(s)))
+                .ifPresent(task::setStatus);
         Optional.ofNullable(request.assigneeId()).ifPresent(task::assignTo);
         Optional.ofNullable(request.dueDate()).ifPresent(task::setDueDate);
 

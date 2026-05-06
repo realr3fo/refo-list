@@ -41,9 +41,10 @@ interface DroppableColumnProps {
   tasks: Task[];
   onOpen: (task: Task) => void;
   onDelete: (task: Task) => void;
+  onAddTask: (columnId: ColumnId) => void;
 }
 
-function DroppableColumn({ id, tasks, onOpen, onDelete }: DroppableColumnProps) {
+function DroppableColumn({ id, tasks, onOpen, onDelete, onAddTask }: DroppableColumnProps) {
   const { setNodeRef } = useDroppable({ id });
   return (
     <div ref={setNodeRef} className="column">
@@ -55,6 +56,7 @@ function DroppableColumn({ id, tasks, onOpen, onDelete }: DroppableColumnProps) 
           <TaskCard key={task.id} task={task} onOpen={onOpen} onDelete={onDelete} />
         ))}
       </SortableContext>
+      <button className="column-add-btn" onClick={() => onAddTask(id)}>+ Add task</button>
     </div>
   );
 }
@@ -66,6 +68,7 @@ function TaskBoard({}: TaskBoardProps) {
   const [activeTask, setActiveTask] = useState<Task | null>(null);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
+  const [createInColumn, setCreateInColumn] = useState<ColumnId>('TODO');
   const [pendingDelete, setPendingDelete] = useState<PendingDelete | null>(null);
 
   // Single source of truth ref — always updated synchronously before setColumns
@@ -218,17 +221,23 @@ function TaskBoard({}: TaskBoardProps) {
     setPendingDelete(null);
   };
 
+  const handleAddTaskInColumn = (columnId: ColumnId) => {
+    setCreateInColumn(columnId);
+    setShowCreateForm(true);
+  };
+
   return (
     <div className="task-board">
       <div className="board-header">
         <h2>Tasks</h2>
-        <button onClick={() => setShowCreateForm(true)}>+ New Task</button>
+        <button onClick={() => { setCreateInColumn('TODO'); setShowCreateForm(true); }}>+ New Task</button>
       </div>
 
       <p className="board-scroll-hint">← Swipe to see all columns →</p>
 
       {showCreateForm && (
         <CreateTaskForm
+          defaultStatus={createInColumn}
           onCreated={() => { setShowCreateForm(false); fetchTasks(); }}
           onCancel={() => setShowCreateForm(false)}
         />
@@ -243,7 +252,7 @@ function TaskBoard({}: TaskBoardProps) {
       >
         <div className="board-columns">
           {COLUMNS.map((col) => (
-            <DroppableColumn key={col} id={col} tasks={columns[col]} onOpen={setSelectedTask} onDelete={handleDeleteRequest} />
+            <DroppableColumn key={col} id={col} tasks={columns[col]} onOpen={setSelectedTask} onDelete={handleDeleteRequest} onAddTask={handleAddTaskInColumn} />
           ))}
         </div>
 

@@ -13,7 +13,10 @@ function App() {
   return (
     <div className="app">
       <header className="app-header">
-        <h1>Refo List</h1>
+        <div className="app-header-left">
+          <img src="/logo.svg" alt="Logo" className="app-logo" />
+          <h1>Refo's Asuna Board</h1>
+        </div>
         <button className="dark-mode-btn" onClick={() => setDarkMode(!darkMode)}>
           {darkMode ? '☀️ Light' : '🌙 Dark'}
         </button>

@@ -6,6 +6,7 @@ public record CreateTaskRequest(
         String title,
         String description,
         String priority,
+        String status,
         String assigneeId,
         LocalDateTime dueDate
 ) {}
