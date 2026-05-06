@@ -3,19 +3,18 @@ import { taskApi } from '../api/taskApi';
 import type { CreateTaskRequest } from '../types';
 
 interface CreateTaskFormProps {
-  defaultStatus?: string;
   onCreated: () => void;
   onCancel: () => void;
 }
 
-function CreateTaskForm({ defaultStatus = 'TODO', onCreated, onCancel }: CreateTaskFormProps) {
+function CreateTaskForm({ onCreated, onCancel }: CreateTaskFormProps) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [priority, setPriority] = useState('MEDIUM');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const request: CreateTaskRequest = { title, description, priority, status: defaultStatus };
+    const request: CreateTaskRequest = { title, description, priority };
     await taskApi.create(request);
     onCreated();
   };

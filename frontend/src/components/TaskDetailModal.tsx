@@ -23,12 +23,22 @@ function TaskDetailModal({ task, onClose, onUpdated, onDeleted }: TaskDetailModa
     setPriority(task.priority);
   }, [task.id]); // Only reset form when a DIFFERENT task is opened, not on every save
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) handleSave();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [title, description, status, priority]);
+
   const handleSave = async () => {
     setSaving(true);
     const request: UpdateTaskRequest = { title, description, status, priority };
     const response = await taskApi.update(task.id, request);
     onUpdated(response.data);
     setSaving(false);
+    onClose();
   };
 
   const handleDelete = async () => {
