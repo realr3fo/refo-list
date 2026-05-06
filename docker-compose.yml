@@ -1,35 +1,15 @@
-
 services:
-  postgres:
-    image: postgres:16-alpine
-    container_name: refolist-postgres
-    environment:
-      POSTGRES_DB: refolist
-      POSTGRES_USER: refolist
-      POSTGRES_PASSWORD: refolist
-    ports:
-      - "5780:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U refolist"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-
   backend:
     build:
-      context: ./backend
+      context: ./backend-light
       dockerfile: Dockerfile
     container_name: refolist-backend
     ports:
       - "8780:8080"
     environment:
-      SPRING_PROFILES_ACTIVE: docker
-      APP_CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3780}
-    depends_on:
-      postgres:
-        condition: service_healthy
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3780}
+    volumes:
+      - sqlite_data:/app/data
 
   frontend:
     build:
@@ -42,4 +22,4 @@ services:
       - backend
 
 volumes:
-  postgres_data:
+  sqlite_data:

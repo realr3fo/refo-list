@@ -22,6 +22,11 @@ frontend/dist/
 frontend/.env.local
 frontend/.env.*.local
 
+# === Backend Light (Node.js) ===
+backend-light/node_modules/
+backend-light/dist/
+backend-light/data/
+
 # === IDE ===
 .idea/
 *.iml
